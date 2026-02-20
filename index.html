@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Incredulity of Saint Thomas - Caravaggio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Theme Colors: Caravaggio Style (Deep Maroon & Chiaroscuro) */
+            --primary-brown: #4a2c2a; /* สีแดงเลือดหมูเข้ม */
+            --accent-gold: #c5a059;   /* สีทองเก่า */
+            --bg-color: #f4f1ea;      /* สีครีม */
+            --text-color: #212121;
+            --modal-bg: rgba(10, 5, 5, 0.96); /* พื้นหลัง Modal สีดำสนิท เน้นบรรยากาศในภาพ */
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        body.lang-en-active {
+            font-family: 'Merriweather', serif;
+        }
+
+        /* --- Language Toggle --- */
+        .lang-switch {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: white;
+            border: 1px solid #dcdcdc;
+            border-radius: 25px;
+            padding: 6px 16px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            font-weight: bold;
+            color: var(--primary-brown);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            z-index: 50;
+            font-size: 0.9rem;
+        }
+        .lang-switch:hover {
+            background-color: var(--primary-brown);
+            color: var(--accent-gold);
+        }
+
+        /* --- Main Card --- */
+        .gallery-item {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(74, 44, 42, 0.15);
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .image-container {
+            margin-bottom: 20px;
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .artwork-image {
+            width: 100%;
+            height: auto;
+            border-radius: 4px;
+            border: 8px solid #2b1b17; /* กรอบไม้สีเข้ม */
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+
+        h1.artwork-title {
+            font-weight: 700;
+            color: var(--primary-brown);
+            margin: 10px 0;
+            font-size: 1.5rem;
+            line-height: 1.3;
+        }
+
+        /* --- Artist Profile --- */
+        .artist-profile {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 15px 0 25px 0;
+            background-color: #efebe9;
+            padding: 10px 20px;
+            border-radius: 50px;
+            border: 1px solid #d7ccc8;
+        }
+
+        .artist-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--accent-gold);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .artist-info {
+            text-align: left;
+            line-height: 1.2;
+        }
+
+        .artist-name {
+            font-weight: 600;
+            color: var(--primary-brown);
+            font-size: 0.95rem;
+            display: block;
+        }
+
+        .artist-date {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        /* Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            max-width: 250px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .btn-art { background-color: var(--primary-brown); color: white; }
+        .btn-faith { background-color: #5d4037; color: white; } /* สีน้ำตาลเข้ม (Flesh/Earth) */
+        
+        .btn:active { transform: scale(0.98); }
+
+        /* --- Modal Styles --- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--modal-bg);
+            backdrop-filter: blur(5px);
+            padding-top: 60px;
+            padding-bottom: 20px;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 0 auto;
+            padding: 25px;
+            width: 85%;
+            max-width: 600px;
+            border-radius: 16px;
+            position: relative;
+            text-align: left;
+            line-height: 1.7;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .modal-content h2 { 
+            color: var(--primary-brown); 
+            border-bottom: 3px solid var(--accent-gold); 
+            padding-bottom: 10px; 
+            margin-top: 0;
+            font-size: 1.3rem;
+        }
+        
+        .modal-content h3 { color: #3e2723; margin-top: 25px; margin-bottom: 10px; font-size: 1.1rem; border-left: 4px solid var(--accent-gold); padding-left: 10px;}
+        .modal-content ul { padding-left: 20px; margin: 10px 0; }
+        .modal-content li { margin-bottom: 10px; }
+
+        .highlight-quote {
+            background-color: #efebe9;
+            border-left: 4px solid #8d6e63;
+            padding: 15px;
+            margin: 15px 0;
+            font-style: italic;
+            color: #3e2723;
+            border-radius: 4px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 30px;
+            color: #aaa;
+            cursor: pointer;
+            line-height: 1;
+        }
+        
+        /* Audio Controls */
+        .audio-controls {
+            background-color: #eceff1;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .audio-btn {
+            background: white; border: 1px solid #ccc; padding: 6px 12px; 
+            border-radius: 20px; cursor: pointer; display: flex; align-items: center; gap: 5px;
+            font-size: 0.85rem; font-weight: bold;
+        }
+        .audio-btn.playing { background-color: var(--accent-gold); border-color: var(--accent-gold); color: white; }
+
+        /* Helpers */
+        .lang-en { display: none; }
+        .lang-th { display: block; }
+        
+        @media (min-width: 600px) {
+            .btn { width: auto; }
+            .modal-overlay { padding-top: 100px; }
+        }
+    </style>
+</head>
+<body id="main-body">
+
+    <div class="lang-switch" onclick="toggleLanguage()">
+        <span style="font-size: 1.2em;">🌐</span> <span id="lang-text">TH</span>
+    </div>
+
+    <div class="gallery-item">
+        <div class="image-container">
+            <img src="https://raw.githubusercontent.com/bch1949/pic/refs/heads/main/The_Incredulity_of_Saint_Thomas.jpg" alt="The Incredulity of Saint Thomas" class="artwork-image">
+        </div>
+        
+        <h1 class="artwork-title">
+            <span class="lang-th">ความสงสัยของนักบุญโธมัส<br>(The Incredulity of Saint Thomas)</span>
+            <span class="lang-en">The Incredulity of Saint Thomas</span>
+        </h1>
+
+        <div class="artist-profile">
+            <img src="https://raw.githubusercontent.com/bch1949/pic/refs/heads/main/Caravaggio.jpg" alt="Caravaggio" class="artist-img">
+            <div class="artist-info">
+                <span class="artist-name">
+                    <span class="lang-th">คาราวัจโจ</span>
+                    <span class="lang-en">Caravaggio</span>
+                </span>
+                <span class="artist-date">
+                    <span class="lang-th">1601–1602 • สีน้ำมัน</span>
+                    <span class="lang-en">1601–1602 • Oil on canvas</span>
+                </span>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-art" onclick="openModal('modalArt')">
+                <span>🎨</span> 
+                <span class="lang-th">ความหมาย & องค์ประกอบ</span>
+                <span class="lang-en">Curatorial Analysis</span>
+            </button>
+            <button class="btn btn-faith" onclick="openModal('modalFaith')">
+                <span>✝️</span> 
+                <span class="lang-th">เรื่องราวในพระคัมภีร์</span>
+                <span class="lang-en">Biblical Narrative</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="modalArt" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('modalArt')">&times;</span>
+            
+            <div class="audio-controls">
+                <span class="lang-th" style="font-weight:bold; color:#555">🎧 ฟังคำบรรยาย</span>
+                <span class="lang-en" style="font-weight:bold; color:#555">🎧 Listen</span>
+                <div style="display:flex; gap:10px;">
+                    <button class="audio-btn" id="btn-play-art" onclick="toggleSpeech('text-art', 'btn-play-art')">▶ Play</button>
+                    <button class="audio-btn" onclick="stopSpeech()">⏹ Stop</button>
+                </div>
+            </div>
+
+            <div id="text-art">
+                <div class="lang-th">
+                    <h2>🎨 รายละเอียดสำคัญของภาพ</h2>
+                    <p>ภาพนี้ถือเป็นผลงานสุดอื้อฉาวและทรงพลังที่สุดชิ้นหนึ่งของคาราวัจโจ ด้วยรายละเอียดที่สมจริงจนน่าตกตะลึง:</p>
+                    
+                    <h3>1. การจัดวางองค์ประกอบ (Masterful Composition)</h3>
+                    <p>ศีรษะของอัครสาวกทั้งสามและพระเยซูเรียงกันเป็นรูปทรงโค้ง ดึงสายตาผู้ดูพุ่งตรงไปที่จุดเดียวคือ <strong>“บาดแผล”</strong> ศิลปินตัดฉากหลังออกจนเหลือเพียงความมืดสนิท บีบให้ผู้ชมต้องเผชิญหน้ากับเหตุการณ์อย่างใกล้ชิด เสมือนเรากำลังยืนหายใจรดต้นคอของโธมัสอยู่</p>
+
+                    <h3>2. นิ้วที่จิ้มเข้าไป (The Physicality of Faith)</h3>
+                    <p>นี่คือจุดที่อื้อฉาวที่สุด คาราวัจโจไม่ได้วาดแค่โธมัสชี้นิ้ว แต่เขาวาดพระเยซูทรง <strong>“จับข้อมือ”</strong> ของโธมัส แล้วบังคับนิ้วให้แทงลึกลงไปในชั้นผิวหนังจนเนื้อปลิ้นออกมา สื่อว่าพระเจ้าทรงยินดีตอบสนองต่อความสงสัยของมนุษย์เพื่อให้เกิดความเชื่อที่แท้จริง</p>
+
+                    <h3>3. ความเป็นปุถุชนคนธรรมดา (Dignity in the Ordinary)</h3>
+                    <p>อัครสาวกดูไม่เหมือนนักบุญผู้สูงส่ง แต่ดูเหมือน <strong>“ชาวบ้านยากจน”</strong> มีรอยตีนกา ผิวกร้านแดด และที่สำคัญคือ <strong>เสื้อของโธมัสที่ขาดตรงหัวไหล่</strong> สื่อว่าความจริงของพระเจ้าเข้าถึงได้โดยคนธรรมดา ไม่จำเป็นต้องสูงศักดิ์</p>
+
+                    <h3>4. กายภาพของพระเยซู (The Incarnate Christ)</h3>
+                    <p>ร่างกายพระองค์ดูขาวซีดและนุ่มนวล ตัดกับผิวกร้านของสาวก แต่สิ่งที่ขาดไปคือ <strong>“รัศมีรอบศีรษะ” (Halo)</strong> ศิลปินเน้นว่าพระองค์ฟื้นมาเป็น “มนุษย์ที่มีเลือดเนื้อ” จับต้องได้ ไม่ใช่ผีหรือวิญญาณ</p>
+                </div>
+
+                <div class="lang-en">
+                    <h2>🎨 Curatorial Analysis & Key Details</h2>
+                    <p>This painting is one of Caravaggio's most provocative works, known for its raw realism:</p>
+
+                    <h3>1. Masterful Composition</h3>
+                    <p>The heads of the figures form a precise arc, leading the eye directly to the wound. By removing the background and replacing it with absolute darkness, Caravaggio forces the viewer into an intimate, almost claustrophobic encounter.</p>
+
+                    <h3>2. The Physicality of Faith</h3>
+                    <p>In a bold move, Caravaggio shows Jesus firmly <strong>grasping Thomas’s wrist</strong>, guiding his finger deep into the side of His body until the flesh folds. This symbolizes God’s willingness to confront human doubt directly.</p>
+
+                    <h3>3. Dignity in the Ordinary</h3>
+                    <p>The apostles are depicted as common laborers with weathered skin and wrinkled brows. Notice the <strong>tear in the shoulder</strong> of Thomas’s garment, emphasizing that divine truth is accessible to the humble.</p>
+
+                    <h3>4. The Incarnate Christ</h3>
+                    <p>Christ’s body appears pale and smooth, contrasting with the rugged disciples. Notably, there is <strong>no halo</strong>. Caravaggio emphasizes the physical reality of the Resurrection—He is flesh and blood, not a ghost.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalFaith" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('modalFaith')">&times;</span>
+
+            <div class="audio-controls">
+                <span class="lang-th" style="font-weight:bold; color:#555">🎧 ฟังพระคัมภีร์</span>
+                <span class="lang-en" style="font-weight:bold; color:#555">🎧 Listen</span>
+                <div style="display:flex; gap:10px;">
+                    <button class="audio-btn" id="btn-play-faith" onclick="toggleSpeech('text-faith', 'btn-play-faith')">▶ Play</button>
+                    <button class="audio-btn" onclick="stopSpeech()">⏹ Stop</button>
+                </div>
+            </div>
+
+            <div id="text-faith">
+                <div class="lang-th">
+                    <h2>✝️ เรื่องราวจากพระคัมภีร์</h2>
+                    <p>แรงบันดาลใจจาก: <strong>ยอห์น 20:24-29</strong></p>
+                    <p>ภาพนี้ถ่ายทอดการเผชิญหน้าอันดุเดือดระหว่างพระเยซูผู้ฟื้นคืนพระชนม์ กับโธมัสผู้เคยประกาศว่าจะไม่เชื่อเด็ดขาดหากไม่ได้สัมผัสบาดแผล...</p>
+                    
+                    <div class="highlight-quote">
+                        <p><strong>ข้อ 27:</strong> แล้วพระองค์ตรัสกับโธมัสว่า “เอานิ้วของท่านแยงที่นี่ และดูที่มือของเรา ยื่นมือของท่านออกมาคลำที่สีข้างของเรา อย่าสงสัยเลย แต่จงเชื่อ”</p>
+                    </div>
+
+                    <h3>บทใคร่ครวญ</h3>
+                    <p>ความเชื่อไม่ใช่เรื่องเลื่อนลอย แต่เป็นประสบการณ์ที่สัมผัสได้ พระเยซูไม่ได้ตำหนิความสงสัยของโธมัส แต่ทรง "เปิดบาดแผล" ของพระองค์ เพื่อรักษา "บาดแผลแห่งความสงสัย" ในใจของเขา</p>
+                </div>
+
+                <div class="lang-en">
+                    <h2>✝️ The Biblical Narrative</h2>
+                    <p>Inspired by: <strong>John 20:24–29</strong></p>
+                    <p>This masterpiece depicts the encounter between the risen Christ and Thomas, who famously declared he would not believe unless he touched the wounds.</p>
+
+                    <div class="highlight-quote">
+                        <p><strong>John 20:27:</strong> "Then he said to Thomas, 'Put your finger here, and see my hands; and put out your hand, and place it in my side. Do not disbelieve, but believe.'"</p>
+                    </div>
+
+                    <h3>Spiritual Reflection</h3>
+                    <p>Faith is not abstract; it can be a visceral experience. Jesus does not condemn Thomas's doubt but opens His own physical wounds to heal the spiritual wound of disbelief in Thomas's heart.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'th';
+        let synthesis = window.speechSynthesis;
+        let currentUtterance = null;
+        let activeBtnId = null;
+
+        function toggleLanguage() {
+            stopSpeech();
+            if (currentLang === 'th') {
+                currentLang = 'en';
+                document.getElementById('lang-text').innerText = 'EN';
+                document.body.classList.add('lang-en-active');
+            } else {
+                currentLang = 'th';
+                document.getElementById('lang-text').innerText = 'TH';
+                document.body.classList.remove('lang-en-active');
+            }
+            updateLangDisplay();
+        }
+
+        function updateLangDisplay() {
+            const thElements = document.querySelectorAll('.lang-th');
+            const enElements = document.querySelectorAll('.lang-en');
+            if (currentLang === 'en') {
+                thElements.forEach(el => el.style.display = 'none');
+                enElements.forEach(el => { el.style.display = (el.tagName === 'SPAN' || el.tagName === 'STRONG') ? 'inline' : 'block'; });
+            } else {
+                enElements.forEach(el => el.style.display = 'none');
+                thElements.forEach(el => { el.style.display = (el.tagName === 'SPAN' || el.tagName === 'STRONG') ? 'inline' : 'block'; });
+            }
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = "block";
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = "none";
+            document.body.style.overflow = "auto";
+            stopSpeech();
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                event.target.style.display = "none";
+                document.body.style.overflow = "auto";
+                stopSpeech();
+            }
+        }
+
+        function toggleSpeech(contentId, btnId) {
+            const btn = document.getElementById(btnId);
+            const contentDiv = document.getElementById(contentId);
+            const visibleContent = contentDiv.querySelector(currentLang === 'th' ? '.lang-th' : '.lang-en');
+            const textToRead = visibleContent.innerText;
+
+            if (synthesis.speaking && !synthesis.paused && activeBtnId === btnId) {
+                synthesis.pause();
+                btn.innerText = "▶ Resume";
+                btn.classList.remove('playing');
+            } else if (synthesis.paused && activeBtnId === btnId) {
+                synthesis.resume();
+                btn.innerText = "⏸ Pause";
+                btn.classList.add('playing');
+            } else {
+                stopSpeech();
+                activeBtnId = btnId;
+                currentUtterance = new SpeechSynthesisUtterance(textToRead);
+                currentUtterance.lang = currentLang === 'th' ? 'th-TH' : 'en-US';
+                currentUtterance.rate = 1.0;
+                currentUtterance.onend = function() {
+                    btn.innerText = "▶ Play";
+                    btn.classList.remove('playing');
+                    activeBtnId = null;
+                };
+                synthesis.speak(currentUtterance);
+                btn.innerText = "⏸ Pause";
+                btn.classList.add('playing');
+            }
+        }
+
+        function stopSpeech() {
+            synthesis.cancel();
+            if (activeBtnId) {
+                const btn = document.getElementById(activeBtnId);
+                if(btn) btn.innerText = "▶ Play";
+                if(btn) btn.classList.remove('playing');
+                activeBtnId = null;
+            }
+        }
+
+        updateLangDisplay();
+    </script>
+</body>
+</html>
